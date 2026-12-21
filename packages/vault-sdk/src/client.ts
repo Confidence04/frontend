@@ -213,43 +213,4 @@ export function createVaultClient(options: VaultClientOptions): VaultClient {
   function checked(res: VaultTransportResponse): unknown {
     if (res.contentType !== undefined && !isJsonContentType(res.contentType)) {
       throw new VaultSdkError(
-        "http",
-        `Vault API returned a non-JSON response (HTTP ${res.status}, content-type ${res.contentType})`,
-        { status: res.status },
-      );
-    }
-    if (res.status < 200 || res.status > 299) throw httpError(res.status, errorCode(res.body));
-    return res.body;
-  }
-
-  const vaultPath = (id: string) => {
-    if (!id) throw new VaultSdkError("validation", "vault id must be a non-empty string");
-    return `/api/v1/vaults/${encodeURIComponent(id)}`;
-  };
-
-  return {
-    async listVaults() {
-      return parseVaultSummaries(checked(await send("GET", "/api/v1/vaults")), "VaultSummary[]");
-    },
-
-    async getVault(id) {
-      const res = await send("GET", vaultPath(id));
-      if (res.status === 404) return null;
-      return parseVaultDetail(checked(res), "VaultDetail");
-    },
-
-    async deposit(id, amount) {
-      assertPositive(amount, "amount");
-      assertAmountPrecision(amount, "amount");
-      const res = await send("POST", `${vaultPath(id)}/deposit`, { amount });
-      return parseDepositResult(checked(res), "DepositResult");
-    },
-
-    async withdraw(id, shares) {
-      assertPositive(shares, "shares");
-      assertAmountPrecision(shares, "shares");
-      const res = await send("POST", `${vaultPath(id)}/withdraw`, { shares });
-      return parseWithdrawResult(checked(res), "WithdrawResult");
-    },
-  };
-}
+        "h
